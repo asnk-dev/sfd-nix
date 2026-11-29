@@ -105,6 +105,7 @@ in
 assert autostartExec == "Exec=${configuredPackage}/bin/sing-box --start-at-login";
 assert
   !(builtins.hasAttr "xdg/autostart/sing-box.desktop" evaluatedDefaults.config.environment.etc);
+assert evaluated.config.security.wrappers.pkexec.setuid;
 assert service.RuntimeDirectory == "sing-box-daemon";
 assert service.ProtectSystem == "strict";
 assert lib.hasSuffix "service --working-directory /var/lib/sing-box-daemon set-insecure-mode true"

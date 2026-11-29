@@ -45,6 +45,9 @@ starts `sing-box-daemon.service`. The daemon socket is
 `/run/sing-box-daemon/sing-box.socket`; daemon state is stored in
 `/var/lib/sing-box-daemon`.
 
+On NixOS 26.05, enabling PolicyKit provides the `pkexec` wrapper. On hosts
+with the `security.polkit.enablePkexecWrapper` option, the module enables it by default.
+
 ## macOS
 
 The Darwin output supports Apple Silicon (`aarch64-darwin`) and contains the
@@ -230,6 +233,9 @@ Useful outputs are:
 - `packages.aarch64-darwin.sing-box-for-desktop` — alias for the Apple client
 - `nixosModules.default` — Linux-only declarative desktop/service integration
 - `overlays.default` — the package overlay
+
+The flake tracks `nixos-unstable`. To update the main package set while keeping
+the Linux daemon's `cronet-go` revision pinned, run `nix flake update nixpkgs`.
 
 On Linux, run `just check` (or `nix flake check --accept-flake-config`) to build
 the desktop and daemon outputs. The Electron UI, both pnpm dependency graphs,

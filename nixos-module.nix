@@ -1,6 +1,7 @@
 {
   config,
   lib,
+  options,
   pkgs,
   ...
 }:
@@ -305,6 +306,8 @@ in
 
     security.polkit = {
       enable = true;
+    }
+    // lib.optionalAttrs (options.security.polkit ? enablePkexecWrapper) {
       enablePkexecWrapper = lib.mkDefault true;
     };
 

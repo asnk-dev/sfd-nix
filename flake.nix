@@ -8,9 +8,9 @@
     ];
   };
 
-  inputs.nixpkgs.url = "github:NixOS/nixpkgs/master";
-  # Newer pin supplying only cronet-go, which sing-box 1.14.3 needs for the
-  # 4-argument Cronet_Engine_SetUdpDialer ABI.
+  inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+  # Pin cronet-go separately for the 4-argument Cronet_Engine_SetUdpDialer ABI
+  # required by sing-box 1.14.3.
   inputs.nixpkgs-cronet.url = "github:NixOS/nixpkgs/master";
 
   outputs =

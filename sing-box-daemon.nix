@@ -45,6 +45,7 @@ buildGo126Module (finalAttrs: {
   env = {
     CGO_ENABLED = 1;
     CGO_LDFLAGS = "-fuse-ld=lld";
+    CGO_LDFLAGS_ALLOW = "^-l:libcronet[.]a$";
   };
 
   nativeBuildInputs = [ buildPackages.rustc.llvmPackages.bintools ];
