@@ -1,0 +1,61 @@
+name: Build and cache
+on:
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
+      - ".zed/**"
+      - LICENSE
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+
+      - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32.1.0
+
+      - name: Configure niks3 cache
+        uses: Mic92/niks3-action@53fc4d8be8e7f3693e1a6be91eede40590b0d1d2 # v1
+        with:
+          server-url: https://amber.asnk.io
+
+      - name: Verify Cachix credentials
+        env:
+          HAS_CACHIX_TOKEN: ${{ secrets.CACHIX_AUTH_TOKEN != '' }}
+        run: |
+          if [[ "$HAS_CACHIX_TOKEN" != true ]]; then
+            echo 'Missing repository secret CACHIX_AUTH_TOKEN' >&2
+            exit 1
+          fi
+
+      - name: Evaluate every supported system
+        run: nix flake check --accept-flake-config --all-systems --no-build
+
+      - name: Build native checks
+        run: nix flake check --accept-flake-config
+
+      - name: Get validated release paths
+        id: release
+        shell: bash
+        run: |
+          paths=$(nix build --accept-flake-config --no-link --print-out-paths \
+            .#sing-box-for-desktop .#sing-box-daemon | paste -sd ' ' -)
+          echo "paths=$paths" >> "$GITHUB_OUTPUT"
+
+      - name: Publish release closures to Cachix
+        uses: cachix/cachix-action@38b082610b782e7e93e209c35fd730d399dee866 # v17
+        with:
+          name: sfd-nix
+          authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
+          pathsToPush: ${{ steps.release.outputs.paths }}
+          skipAddingSubstituter: true # Already supplied by the flake's nixConfig.
